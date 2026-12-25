@@ -377,12 +377,13 @@ static void LCAnimeThemeInitialize(void) {
             [nc addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
                 LCATDiscoveryTick(YES);
                 LCATScheduleSettleBurst();
-                if (!LCATMultitaskSuspended) {
-                    [[LCATPageBeautifier shared] resumeIfNeeded];
-                    for (LCATLauncherViewController *vc in LCATActiveLaunchers) {
-                        [vc refreshApps];
-                        [vc resumeForForeground];
-                    }
+                // Foreground return: always resume (particles died in
+                // background; multitask flag may be stale). 2026-12-25
+                LCATMultitaskSuspended = NO;
+                [[LCATPageBeautifier shared] resumeIfNeeded];
+                for (LCATLauncherViewController *vc in LCATActiveLaunchers) {
+                    [vc refreshApps];
+                    [vc resumeForForeground];
                 }
             }];
             [nc addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {

@@ -830,9 +830,11 @@ static UIImage *LCATCreateParticleSprite(LCATParticleType type, UIColor *primary
 }
 
 - (void)resumeForForeground {
-    if (!self.isSuspended) return;
+    // CAEmitterLayer stops in background even when not suspended;
+    // always rebuild on foreground return. 2026-12-25
     self.isSuspended = NO;
     [self reloadFromSettings];
+    [self rebuildParticles];
 }
 
 @end
