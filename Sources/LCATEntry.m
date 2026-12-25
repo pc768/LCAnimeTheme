@@ -383,9 +383,19 @@ static void LCAnimeThemeInitialize(void) {
                 [[LCATPageBeautifier shared] resumeIfNeeded];
                 for (LCATLauncherViewController *vc in LCATActiveLaunchers) {
                     [vc refreshApps];
+                [vc resumeForForeground];
+            }
+            // Delayed re-resume: particles may be torn down again shortly after foregrounding.
+            void (^delayedResume)(void) = ^{
+                if (UIApplication.sharedApplication.applicationState != UIApplicationStateActive) return;
+                LCATMultitaskSuspended = NO;
+                for (LCATLauncherViewController *vc in LCATActiveLaunchers) {
                     [vc resumeForForeground];
                 }
-            }];
+            };
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.35 * NSEC_PER_SEC)), dispatch_get_main_queue(), delayedResume);
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), delayedResume);
+        }];
             [nc addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
                 for (LCATLauncherViewController *vc in LCATActiveLaunchers) {
                     [vc handleMemoryWarningCleanup];
