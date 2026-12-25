@@ -728,6 +728,11 @@ static UIImage *LCATCreateParticleSprite(LCATParticleType type, UIColor *primary
         return;
     }
     self.particleEmitter.hidden = NO;
+    [self.particleEmitter removeFromSuperlayer];
+    self.particleEmitter = [CAEmitterLayer layer];
+    [self.layer addSublayer:self.particleEmitter];
+    [self setNeedsLayout];
+    [self layoutIfNeeded];
 
     LCATThemePreset *preset = [store activePreset];
     LCATParticleType type = store.particleType;
