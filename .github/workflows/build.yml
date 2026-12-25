@@ -6,11 +6,15 @@ on:
       - "Sources/**"
 jobs:
   build:
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-14, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - run: bash scripts/build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: LCAnimeTheme
+          name: LCAnimeTheme-${{ matrix.os }}
           path: build/LCAnimeTheme.dylib
