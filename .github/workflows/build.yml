@@ -1,0 +1,16 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Sources/**"
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LCAnimeTheme
+          path: build/LCAnimeTheme.dylib
