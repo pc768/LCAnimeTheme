@@ -393,9 +393,10 @@ static void LCAnimeThemeInitialize(void) {
                     [vc resumeForForeground];
                 }
             };
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.35 * NSEC_PER_SEC)), dispatch_get_main_queue(), delayedResume);
-            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), delayedResume);
-        }];
+            for (NSNumber *delay in @[@0.35, @1.0, @2.0, @3.5]) {
+            dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(delay.doubleValue * NSEC_PER_SEC)), dispatch_get_main_queue(), delayedResume);
+        }
+    }];
             [nc addObserverForName:UIApplicationDidReceiveMemoryWarningNotification object:nil queue:NSOperationQueue.mainQueue usingBlock:^(NSNotification *note) {
                 for (LCATLauncherViewController *vc in LCATActiveLaunchers) {
                     [vc handleMemoryWarningCleanup];
